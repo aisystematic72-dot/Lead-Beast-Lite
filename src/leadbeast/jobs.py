@@ -19,7 +19,20 @@ log = logging.getLogger("leadbeast.jobs")
 
 
 def _connector() -> procrastinate.PsycopgConnector:
-    return procrastinate.PsycopgConnector(conninfo=plain_url(get_settings().database_url))
+    # Small pool, no prepared statements: works behind Neon's pooler and in serverless functions.
+    return procrastinate.PsycopgConnector(
+        conninfo=plain_url(get_settings().database_url),
+        min_size=1,
+        max_size=4,
+        kwargs={"prepare_threshold": None},
+    )
+
+
+def inline() -> bool:
+    """Run jobs in this process? Never on a serverless host: the function stops after the response."""
+    from leadbeast.config import is_serverless
+
+    return get_settings().inline_jobs and not is_serverless()
 
 
 app: procrastinate.App | None = None  # built lazily so importing this module needs no database
@@ -57,7 +70,7 @@ def _keep(task: asyncio.Task[None]) -> None:
 
 
 async def enqueue_run(run_id: int, campaign_id: int) -> None:
-    if get_settings().inline_jobs:
+    if inline():
         from leadbeast.campaigns.runner import execute_run
 
         _keep(asyncio.create_task(execute_run(run_id)))
@@ -68,8 +81,13 @@ async def enqueue_run(run_id: int, campaign_id: int) -> None:
 
 
 async def evidence_added(campaign_ids: list[int]) -> None:
-    """EvidenceAdded: refresh Business 360 for the affected campaigns."""
-    if get_settings().inline_jobs:
+    """EvidenceAdded: refresh Business 360 for the affected campaigns.
+
+    A refresh takes a second or two, so on a serverless host it runs inside the request.
+    """
+    from leadbeast.config import is_serverless
+
+    if inline() or is_serverless():
         from leadbeast.business360 import service as b360
 
         for cid in campaign_ids:

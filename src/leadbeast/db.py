@@ -35,10 +35,27 @@ _engine: AsyncEngine | None = None
 _sessionmaker: async_sessionmaker[AsyncSession] | None = None
 
 
+def connect_args() -> dict[str, object]:
+    # No server-side prepared statements: safe behind connection poolers (Neon, PgBouncer).
+    return {"prepare_threshold": None}
+
+
 def get_engine() -> AsyncEngine:
     global _engine, _sessionmaker
     if _engine is None:
-        _engine = create_async_engine(async_url(get_settings().database_url), pool_pre_ping=True)
+        from leadbeast.config import is_serverless
+
+        if is_serverless():
+            # One short-lived connection per request: nothing is kept between invocations.
+            from sqlalchemy.pool import NullPool
+
+            _engine = create_async_engine(
+                async_url(get_settings().database_url), poolclass=NullPool, connect_args=connect_args()
+            )
+        else:
+            _engine = create_async_engine(
+                async_url(get_settings().database_url), pool_pre_ping=True, connect_args=connect_args()
+            )
         _sessionmaker = async_sessionmaker(_engine, expire_on_commit=False)
     return _engine
 

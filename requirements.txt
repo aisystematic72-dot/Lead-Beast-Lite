@@ -1,0 +1,15 @@
+# Website host (Vercel). The worker on the office PC also needs: duckdb  (pip install -e .[runs])
+fastapi
+uvicorn[standard]
+sqlalchemy[asyncio]>=2
+psycopg[binary]>=3.2
+alembic
+procrastinate>=3
+jinja2
+python-multipart
+typer
+httpx
+pydantic-settings
+argon2-cffi
+itsdangerous
+pyyaml

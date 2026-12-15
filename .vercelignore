@@ -1,0 +1,17 @@
+.venv
+var
+backups
+tests
+deploy
+docker
+Dockerfile
+docker-compose.yml
+.env
+.env.*
+*.csv
+LIVE-RUN-REPORT.md
+.mypy_cache
+.ruff_cache
+.pytest_cache
+.import_linter_cache
+**/__pycache__

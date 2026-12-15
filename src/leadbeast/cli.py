@@ -205,6 +205,49 @@ def publish_pack(path: str) -> None:
     typer.echo(f"Published {rel}")
 
 
+@app.command("cloud-setup")
+def cloud_setup(
+    replace: bool = typer.Option(False, "--replace", help="Replace data already in the cloud database"),
+) -> None:
+    """Prepare the cloud database for Vercel and copy the local data into it."""
+    from leadbeast.cloud import SetupError, main
+
+    try:
+        main(replace=True if replace else None)
+    except SetupError as exc:
+        typer.echo(f"\nSTOPPED: {exc}")
+        raise typer.Exit(1) from exc
+
+
+@app.command("set-password")
+def set_password_cmd(
+    email: str,
+    password: str = typer.Option(..., prompt=True, hide_input=True, confirmation_prompt=True),
+) -> None:
+    """Set a new password for an account (in the database LB_DATABASE_URL points at)."""
+
+    async def go() -> None:
+        from sqlalchemy import func, select
+
+        from leadbeast.auth import hash_password
+        from leadbeast.db import dispose_engine, session_scope
+        from leadbeast.models import User
+
+        if len(password) < 8:
+            typer.echo("Password must be at least 8 characters.")
+            raise typer.Exit(1)
+        async with session_scope() as s:
+            u = (await s.execute(select(User).where(func.lower(User.email) == email.lower()))).scalar_one_or_none()
+            if u is None:
+                typer.echo(f"No account {email}.")
+                raise typer.Exit(1)
+            u.password_hash = hash_password(password)
+        await dispose_engine()
+        typer.echo(f"Password changed for {email}.")
+
+    run_async(go())
+
+
 def main() -> None:  # pragma: no cover
     os.chdir(Path(__file__).resolve().parents[2])
     app()

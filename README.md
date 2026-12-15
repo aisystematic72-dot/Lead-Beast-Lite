@@ -31,6 +31,13 @@ To create the venv from scratch: `python -m venv .venv` then `.\.venv\Scripts\pi
 
 Create real accounts with `leadbeast create-user you@company.com "Your Name" --role owner`.
 
+## Live site on Vercel
+
+See **[DEPLOY-VERCEL.md](DEPLOY-VERCEL.md)**. The website runs on Vercel, the data in a Neon PostgreSQL
+database, and campaign runs on the office PC's worker (`deploy\start-worker.ps1`). `deploy\setup-cloud.ps1`
+prepares the database, copies the local data and sets new passwords. The sample passwords below never work on
+the live site.
+
 ## Docker
 
 `docker compose up` starts `postgres`, `app` (port 8000; runs migrations and seeding on start), `worker` and a
@@ -45,7 +52,7 @@ $env:LB_ENVIRONMENT="test"; python -m pytest -q -p no:cacheprovider   # needs Po
 ruff check src tests ; mypy src ; lint-imports
 ```
 
-Last result on this machine: **112 passed, 0 skipped** (65 unit, 20 safety, 27 database and web).
+Last result on this machine: **118 passed, 0 skipped**.
 `ruff`, `mypy` and `lint-imports` (4 contracts kept) are clean.
 
 The tests create their own database `leadbeast_test`. The app side connects as the limited role, so the

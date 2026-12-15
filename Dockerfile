@@ -8,7 +8,7 @@ COPY pyproject.toml README.md alembic.ini ./
 COPY src ./src
 COPY alembic ./alembic
 COPY packs ./packs
-RUN pip install . && mkdir -p /app/var && chown -R leadbeast /app/var
+RUN pip install ".[runs]" && mkdir -p /app/var && chown -R leadbeast /app/var
 
 USER leadbeast
 EXPOSE 8000

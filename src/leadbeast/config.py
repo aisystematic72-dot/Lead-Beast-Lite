@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -10,6 +11,15 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_SECRET_KEY = "change-me-dev-only"  # noqa: S105 - the guard below refuses it in prod
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+def is_serverless() -> bool:
+    """True on Vercel (and similar hosts): read-only disk, no background worker in the web process."""
+    return bool(os.environ.get("VERCEL") or os.environ.get("LB_SERVERLESS"))
+
+
+# Serverless hosts only allow writing under /tmp.
+_VAR = Path("/tmp/leadbeast") if is_serverless() else PROJECT_ROOT / "var"  # noqa: S108
 
 
 class ConfigError(RuntimeError):
@@ -24,9 +34,10 @@ class Settings(BaseSettings):
     # The owner role runs migrations; the app itself connects with the limited role.
     migration_database_url: str = ""
     app_db_password: str = "leadbeast_app"  # noqa: S105 - dev default, guarded in prod
+    app_db_role: str = Field(default="leadbeast_app", pattern="^[a-z_][a-z0-9_]{0,40}$")
     secret_key: str = DEFAULT_SECRET_KEY
     pack_dir: Path = PROJECT_ROOT / "packs"
-    handoff_dir: Path = PROJECT_ROOT / "var" / "handoffs"
+    handoff_dir: Path = _VAR / "handoffs"
     monthly_spend_cap: float = 0.0
     # Decision D1: the AI bot stays Off until the owner decides.
     ai_bot_allowed: bool = False

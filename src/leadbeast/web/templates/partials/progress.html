@@ -17,6 +17,9 @@
       {% for w in s.warnings %}<div class="warn">⚠ {{ w }}</div>{% endfor %}</div></li>
     {% endfor %}
   </ol>
+  {% if run and run.status == "queued" %}
+  <div class="notice info small" style="margin-top:12px" role="status">Queued. Waiting for the worker to pick it up. If nothing starts within a minute, start the worker on the office PC: <code>deploy\start-worker.ps1</code></div>
+  {% endif %}
   {% if run and run.status == "done" %}
   <div class="notice ok" style="margin-top:12px">Done. {{ run.ranked_count }} businesses ranked. <a href="/business360?campaign_id={{ c.id }}">Open Business 360</a></div>
   {% elif run and run.status == "failed" %}

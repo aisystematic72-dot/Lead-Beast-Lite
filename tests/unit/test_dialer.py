@@ -167,6 +167,13 @@ def test_groups_from_outcomes():
 
 def test_zero_counts_read_naturally(dialer_pack):
     f = facts(has_website=True, service_pages=0, blog_posts=1, word_count=900)
-    s = standard(business_name="C", industry="Roofing", city="Dallas", lights=lights(content="red"), facts=f,
-                 pack=dialer_pack, light_order=ORDER)
+    s = standard(
+        business_name="C",
+        industry="Roofing",
+        city="Dallas",
+        lights=lights(content="red"),
+        facts=f,
+        pack=dialer_pack,
+        light_order=ORDER,
+    )
     assert "One thing I noticed: no service pages found." in s.say

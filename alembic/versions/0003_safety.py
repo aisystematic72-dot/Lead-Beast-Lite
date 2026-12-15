@@ -25,7 +25,7 @@ down_revision = "0002"
 branch_labels = None
 depends_on = None
 
-APP_ROLE = "leadbeast_app"
+APP_ROLE = get_settings().app_db_role  # default leadbeast_app; letters, digits and _ only
 GUARDED = ("evidence", "do_not_contact")
 
 

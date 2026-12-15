@@ -8,3 +8,6 @@ backups/
 .ruff_cache/
 .pytest_cache/
 *.egg-info/
+.env.cloud
+deploy/vercel-env.txt
+.import_linter_cache/

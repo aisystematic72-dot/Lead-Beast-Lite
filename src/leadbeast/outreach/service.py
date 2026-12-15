@@ -117,11 +117,16 @@ async def approve(session: AsyncSession, draft_id: int, owner: User) -> Handoff:
     assert business is not None
     snap = await b360.latest_for_business(session, business.id, draft.campaign_id)
     content = build_csv(draft, business, lights_text(snap.lights if snap else None), owner.email)
-    folder = Path(get_settings().handoff_dir)
-    folder.mkdir(parents=True, exist_ok=True)
     name = f"handoff-draft-{draft.id}.csv"
-    (folder / name).write_text(content, encoding="utf-8", newline="")
-    h = Handoff(draft_id=draft.id, format="csv", file_ref=name)
+    # The file lives in the database, so it can be downloaded later from any server.
+    # A copy is also written to the hand-off folder when the disk allows it (local installs).
+    try:
+        folder = Path(get_settings().handoff_dir)
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text(content, encoding="utf-8", newline="")
+    except OSError:
+        pass
+    h = Handoff(draft_id=draft.id, format="csv", file_ref=name, content=content)
     session.add(h)
     await session.flush()  # unique(draft_id) is a second lock against a double hand-off
     await record(
@@ -161,6 +166,8 @@ async def handoff_file(session: AsyncSession, handoff_id: int) -> tuple[str, byt
     if draft is None:
         raise DraftError("Draft not found.")
     await dnc.ensure_allowed(session, draft.business_id, draft.to_email)  # checked before export
+    if h.content is not None:
+        return h.file_ref, h.content.encode("utf-8")
     folder = Path(get_settings().handoff_dir).resolve()
     path = (folder / h.file_ref).resolve()
     if folder not in path.parents:

@@ -240,6 +240,7 @@ class Handoff(Base):
     draft_id: Mapped[int] = mapped_column(ForeignKey("email_draft.id"), unique=True)  # approve-once
     format: Mapped[str] = mapped_column(String(10), default="csv")
     file_ref: Mapped[str] = mapped_column(Text)
+    content: Mapped[str | None] = mapped_column(Text, nullable=True)  # the CSV itself (migration 0005)
     created_at: Mapped[datetime] = mapped_column(TS, default=utcnow)
 
 

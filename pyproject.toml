@@ -22,10 +22,11 @@ dependencies = [
     "argon2-cffi",
     "itsdangerous",
     "pyyaml",
-    "duckdb",
 ]
 
 [project.optional-dependencies]
+# Needed only where campaign runs happen (the worker), not on the website host.
+runs = ["duckdb"]
 dev = ["ruff", "mypy", "pytest", "pytest-asyncio", "import-linter", "types-PyYAML"]
 
 [project.scripts]
