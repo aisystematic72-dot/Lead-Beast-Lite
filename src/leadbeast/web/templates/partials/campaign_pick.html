@@ -1,0 +1,11 @@
+{% if campaigns %}
+<form method="post" action="/campaign/select" class="row">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <input type="hidden" name="back" value="{{ request.url.path }}">
+  <label for="cpick" class="small muted" style="margin:0">Campaign</label>
+  <select id="cpick" name="campaign_id" onchange="this.form.submit()" style="width:auto">
+    {% for x in campaigns %}<option value="{{ x.id }}" {% if campaign and x.id == campaign.id %}selected{% endif %}>{{ x.name }}</option>{% endfor %}
+  </select>
+  <noscript><button type="submit">Open</button></noscript>
+</form>
+{% endif %}

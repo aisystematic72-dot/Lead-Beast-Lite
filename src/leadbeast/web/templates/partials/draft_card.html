@@ -1,0 +1,21 @@
+<div class="card">
+  {% if error %}<div class="notice err" role="alert">{{ error }}</div>{% endif %}
+  <div class="row"><h2 style="margin:0">Email to {{ b.name }}</h2><span class="tag {{ d.status }}">{{ d.status|capitalize }}</span></div>
+  <p class="small muted">To: {{ d.contact_name ~ " · " if d.contact_name else "" }}{{ d.to_email }} · drafted {{ d.created_at.strftime("%d %b %H:%M") }}</p>
+  <div class="say"><b>Subject:</b> {{ d.subject }}
+
+{{ d.body }}</div>
+  <div class="row" style="margin-top:10px">
+  {% if d.status == "pending" %}
+    {% if user.role == "owner" %}
+    <button class="primary" hx-post="/approvals/{{ d.id }}/approve" hx-target="#draft-{{ d.id }}">Approve and hand off</button>
+    <button hx-post="/approvals/{{ d.id }}/reject" hx-target="#draft-{{ d.id }}">Reject</button>
+    {% else %}<span class="muted">Waiting for the owner.</span>{% endif %}
+  {% elif d.status == "approved" %}
+    <span>Handed off. A CSV file is ready. LeadBeast itself sent nothing.</span>
+    {% if h and user.role == "owner" %}<a class="btn" href="/handoffs/{{ h.id }}/file" download>Download file</a>{% endif %}
+  {% else %}
+    <span>Rejected. Nothing was sent.</span>
+  {% endif %}
+  </div>
+</div>

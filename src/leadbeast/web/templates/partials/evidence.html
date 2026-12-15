@@ -1,0 +1,13 @@
+{% set STATE = {"observed_yes": "Seen", "observed_no": "No", "not_detected": "Not found", "unknown": "Could not check", "inferred": "Inferred", "manually_verified": "Checked by a person"} %}
+<h3 style="margin-top:12px">Evidence ({{ evidence|length }})</h3>
+{% if not evidence %}<p class="muted">No evidence saved yet.</p>{% else %}
+<div class="scroll" style="max-height:340px;overflow-y:auto">
+<table class="small">
+  <thead><tr><th>Fact</th><th>Source</th><th>Date</th><th>Confidence</th></tr></thead>
+  <tbody>
+  {% for e in evidence %}
+  <tr><td>{{ e.signal|replace("_", " ") }}: {{ STATE.get(e.state, e.state) }}{% if e.value is not none and e.value is not boolean %} ({{ e.value|string|truncate(60) }}){% endif %}</td>
+    <td>{{ e.source }}</td><td>{{ e.date[:10] }}</td><td>{{ "%.0f"|format(e.confidence * 100) }}%</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>{% endif %}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in · LeadBeast Lite</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<main class="login">
+  <div class="card">
+    <h1>LeadBeast Lite</h1>
+    <p class="sub">Log in to continue.</p>
+    {% if error %}<div class="notice err" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" action="/login">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required autofocus></div>
+      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="primary" type="submit">Log in</button>
+    </form>
+  </div>
+  <p class="small muted">Never calls or sends by itself. Paid sources start Off. A person approves every outreach</p>
+</main>
+</body>
+</html>

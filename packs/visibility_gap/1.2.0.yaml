@@ -1,0 +1,31 @@
+# Detector thresholds. PUBLISHED - never edit. A change makes a new version file.
+# 1.2.0: adds parked_source_markers (empty pages that only redirect to a parking lander).
+id: visibility_gap
+version: 1.2.0
+title_min_len: 15
+title_max_len: 70
+meta_min_len: 50
+crawl_max_pages: 6
+parked_markers:
+  - "domain is for sale"
+  - "this domain may be for sale"
+  - "buy this domain"
+  - "parked free"
+  - "domain parking"
+  - "godaddy.com/domainsearch"
+  - "is parked"
+service_page_words: [service, services, repair, replacement, installation, inspection, residential, commercial, roofing, roof, gutters, siding, storm, emergency]
+blog_path_words: [blog, news, article, articles, posts]
+contact_path_words: [contact, contact-us, get-a-quote, quote, estimate, free-estimate]
+faq_path_words: [faq, faqs, questions]
+# A guessed domain is accepted only if the home page names the business.
+domain_guess_min_name_tokens: 2
+# Checked against the page source when the page has almost no visible text.
+parked_source_markers:
+  - 'location.href="/lander"'
+  - "location.href='/lander'"
+  - 'location.replace("/lander")'
+  - "sedoparking.com"
+  - "parkingcrew.net"
+  - "bodis.com"
+  - "dan.com/buy-domain"

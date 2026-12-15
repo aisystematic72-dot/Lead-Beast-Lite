@@ -1,0 +1,183 @@
+# Starter source registry for LeadBeast Lite (doc 2, section 5.1). Loaded as configuration.
+# Never let an AI write a URL here. "starts_on" is the starter On set (open item O39);
+# every other source starts Off.
+sources:
+  - id: state_registry
+    name: Business registry (state)
+    note: Texas Comptroller open data, active franchise tax permit holders
+    layer: unpaid
+    method: direct
+    scope: all
+    starts_on: true
+    terms_url: https://data.texas.gov/terms
+    reviewed_on: "2026-12-15"
+    collector: texas_registry
+
+  - id: company_websites
+    name: Company websites
+    note: Public pages of each business's own site. robots.txt obeyed, 2 requests per second per host
+    layer: unpaid
+    method: crawl
+    scope: all
+    starts_on: true
+    reviewed_on: "2026-12-15"
+    collector: websites
+
+  - id: industry_directories
+    name: Industry directories (allowed ones only)
+    note: Only directories on the allowed list are read. None are allowed yet
+    layer: unpaid
+    method: scrape
+    scope: all
+    starts_on: true
+    reviewed_on: "2026-12-15"
+    collector: directories
+
+  - id: open_map_data
+    name: Open map data (Overture)
+    note: Overture Maps places, open data (CDLA / ODbL), read from the public release files
+    layer: unpaid
+    method: direct
+    scope: all
+    starts_on: true
+    terms_url: https://docs.overturemaps.org/attribution/
+    reviewed_on: "2026-12-15"
+    collector: overture
+
+  - id: search_console
+    name: Search Console (owner access)
+    note: Needs the business owner's access. Used only for existing clients
+    layer: unpaid
+    method: direct
+    scope: all
+    starts_on: false
+    reviewed_on: "2026-12-15"
+    collector: search_console
+
+  - id: hand_entry
+    name: Hand entry / CSV import
+    note: Businesses a person typed in or uploaded
+    layer: unpaid
+    method: hand
+    scope: all
+    starts_on: true
+    reviewed_on: "2026-12-15"
+    collector: hand
+
+  - id: ai_bot
+    name: AI bot research
+    note: Off until the owner decides
+    layer: unpaid
+    method: ai_bot
+    scope: all
+    starts_on: false
+    reviewed_on: "2026-12-15"
+    collector: ai_bot
+
+  - id: roofing_licences
+    name: Roofing contractor licence list
+    note: Texas has no state roofing licence, so this reads city roofing permits (Dallas open data)
+    layer: unpaid
+    method: direct
+    scope: Roofing
+    starts_on: false
+    terms_url: https://www.dallasopendata.com/
+    reviewed_on: "2026-12-15"
+    collector: socrata_permits
+    config:
+      datasets:
+        dallas:
+          domain: www.dallasopendata.com
+          dataset: e7gq-4sah
+          where: "permit_type in('Residential Roofing Permit','Commercial Roofing Permit')"
+          contractor_field: contractor
+
+  - id: towing_permits
+    name: Towing operator permits
+    note: State towing licence list. Not connected for any area yet
+    layer: unpaid
+    method: direct
+    scope: Towing
+    starts_on: false
+    reviewed_on: "2026-12-15"
+    collector: not_connected
+
+  - id: cleaning_licences
+    name: Cleaning licences (county)
+    note: County licence list. Not connected for any area yet
+    layer: unpaid
+    method: direct
+    scope: Cleaning
+    starts_on: false
+    reviewed_on: "2026-12-15"
+    collector: not_connected
+
+  - id: google_places
+    name: Google Places API
+    note: Paid. Adds listing data for the GMB light. Key read from the secret named in key_ref
+    layer: paid
+    method: direct
+    scope: all
+    starts_on: false
+    cost_per_request: 0.032
+    default_key_ref: GOOGLE_PLACES_API_KEY
+    terms_url: https://cloud.google.com/maps-platform/terms
+    reviewed_on: "2026-12-15"
+    collector: google_places
+
+  - id: contact_finder
+    name: Contact finder
+    note: Paid. Finds named contacts and emails for a website domain (Hunter)
+    layer: paid
+    method: direct
+    scope: all
+    starts_on: false
+    cost_per_request: 0.05
+    default_key_ref: HUNTER_API_KEY
+    terms_url: https://hunter.io/terms
+    reviewed_on: "2026-12-15"
+    collector: contact_finder
+
+  - id: google_maps_scrape
+    name: Google Maps scraping
+    note: Not allowed by Google's terms
+    layer: blocked
+    method: scrape
+    scope: all
+    starts_on: false
+
+  - id: linkedin_scrape
+    name: LinkedIn scraping
+    note: Not allowed by LinkedIn's terms
+    layer: blocked
+    method: scrape
+    scope: all
+    starts_on: false
+
+  - id: google_search_scrape
+    name: Google Search scraping
+    note: Not allowed by Google's terms
+    layer: blocked
+    method: scrape
+    scope: all
+    starts_on: false
+
+industries:
+  Roofing:
+    keywords: [roof, roofing, roofer]
+    overture_categories: [roofing, ceiling_and_roofing_repair_and_service, roofing_contractor]
+  Towing:
+    keywords: [towing, tow, wrecker]
+    overture_categories: [towing_service, roadside_assistance]
+  Cleaning:
+    keywords: [cleaning, cleaners, maid, janitorial]
+    overture_categories: [house_cleaning_service, commercial_cleaning_service, janitorial_service, carpet_cleaning]
+  Plumbing:
+    keywords: [plumbing, plumber]
+    overture_categories: [plumbing, plumber]
+  HVAC:
+    keywords: [hvac, heating, air conditioning, cooling]
+    overture_categories: [hvac_services, heating_and_air_conditioning_services, air_conditioning_service]
+  Landscaping:
+    keywords: [landscaping, landscape, lawn]
+    overture_categories: [landscaping, lawn_service, landscape_architect, gardener]

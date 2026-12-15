@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block content %}
+<div class="row"><h1>Dialer board</h1><span class="spacer"></span>{% include "partials/campaign_pick.html" %}</div>
+<p class="sub">Weakest first. Press Call, then log what happened. LeadBeast never dials or sends.</p>
+{% if not campaign %}
+<div class="card">{{ m.empty("No campaigns yet.") }}</div>
+{% else %}
+<div class="grid2">
+  <div class="card scroll">
+    <div id="board-list" hx-get="/dialer/list?campaign_id={{ campaign.id }}{% if selected %}&selected={{ selected }}{% endif %}" hx-trigger="load, boardChanged from:body">
+      <div class="loading" role="status">Loading…</div>
+    </div>
+    <p class="small muted">Low-priority, closed and do-not-contact businesses are not listed.</p>
+  </div>
+  <div class="card" id="dialer-card" aria-live="polite"
+       {% if selected %}hx-get="/dialer/{{ selected }}?campaign_id={{ campaign.id }}" hx-trigger="load"{% endif %}>
+    <p class="muted">Choose a business to see who to call and what to say.</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

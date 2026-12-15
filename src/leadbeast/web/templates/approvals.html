@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block content %}
+<h1>Approvals</h1>
+<p class="sub">{% if user.role == "owner" %}Approve an email to hand it off as a CSV file. LeadBeast sends nothing.{% else %}Your drafts. The owner approves or rejects them.{% endif %}</p>
+{% if not drafts %}
+<div class="card">{{ m.empty("No drafts yet.") }}</div>
+{% else %}
+{% for d, b, h in drafts %}
+<div id="draft-{{ d.id }}">{% include "partials/draft_card.html" %}</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

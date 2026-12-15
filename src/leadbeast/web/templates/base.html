@@ -1,0 +1,43 @@
+{% import "macros.html" as m %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} · LeadBeast Lite</title>
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/htmx.min.js" defer></script>
+</head>
+<body hx-headers='{"X-CSRF-Token": "{{ csrf }}"}'>
+<a class="skip" href="#main">Skip to content</a>
+<div class="layout">
+  <aside class="menu" aria-label="Main menu">
+    <div class="brand">LeadBeast Lite{% if campaign %}<small>{{ campaign.name }}</small>{% endif %}</div>
+    <nav>
+      {% set items = [
+        ("overview", "/", "Overview", None, True),
+        ("campaign", "/campaign", "Campaign", None, user.role == "owner"),
+        ("sources", "/sources", "Sources", None, user.role == "owner"),
+        ("business360", "/business360", "Business 360", badges.business360, True),
+        ("dialer", "/dialer", "Dialer board", badges.dialer, True),
+        ("approvals", "/approvals", "Approvals", badges.approvals, True),
+        ("dnc", "/dnc", "Do not contact", badges.dnc, user.role == "owner"),
+      ] %}
+      {% for key, href, label, badge, show in items if show %}
+      <a href="{{ href }}"{% if active == key %} aria-current="page"{% endif %}>{{ label }}{% if badge is not none %}<span class="badge" aria-label="{{ badge }} items">{{ badge }}</span>{% endif %}</a>
+      {% endfor %}
+    </nav>
+    <div class="who">{{ user.name }} ({{ user.role|capitalize }}) ·
+      <form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="small" type="submit">Log out</button></form>
+    </div>
+    <div class="foot">Never calls or sends by itself. Paid sources start Off. A person approves every outreach</div>
+  </aside>
+  <main class="content" id="main">
+    <div class="wrap">
+      <div id="flash" class="notice err" role="alert" hidden></div>
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+<script src="/static/app.js" defer></script>
+</body>
+</html>

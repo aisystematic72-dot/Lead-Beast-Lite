@@ -1,0 +1,50 @@
+# Business 360 scoring pack. PUBLISHED - never edit. A change makes a new version file.
+id: business360
+version: 1.0.0
+light_order: [website, seo, gmb, content, aeo]
+weights: {website: 0.25, seo: 0.25, gmb: 0.25, content: 0.15, aeo: 0.10}
+colour:
+  green_min: 70
+  amber_min: 40
+unknown_below_coverage: 0.40
+min_known_lights: 2
+priority:
+  top_gap: 60
+  top_min_known: 3
+  top_gap_any_known: 85
+  good_gap: 45
+confidence:
+  high_min_known: 4
+  medium_min_known: 3
+# How each signal scores. kind bool: yes=1 no=0. kind min: value/target capped at 1.
+# kind max: lower is better; <= good gives 1, >= bad gives 0, linear between.
+signals:
+  website:
+    has_website: {kind: bool, points: 30}
+    https: {kind: bool, points: 20}
+    mobile_viewport: {kind: bool, points: 20}
+    load_time_ms: {kind: max, good: 2500, bad: 8000, points: 15}
+    contact_form: {kind: bool, points: 15}
+  seo:
+    title_ok: {kind: bool, points: 25}
+    meta_description: {kind: bool, points: 20}
+    h1_present: {kind: bool, points: 15}
+    local_keywords: {kind: bool, points: 25}
+    indexable: {kind: bool, points: 15}
+  gmb:
+    gmb_listing_exists: {kind: bool, points: 30}
+    gmb_claimed: {kind: bool, points: 15}
+    gmb_hours: {kind: bool, points: 10}
+    gmb_photos: {kind: min, target: 10, points: 10}
+    gmb_reviews: {kind: min, target: 25, points: 20}
+    gmb_recent_posts: {kind: bool, points: 10}
+    gmb_phone_match: {kind: bool, points: 5}
+  content:
+    service_pages: {kind: min, target: 4, points: 40}
+    blog_posts: {kind: min, target: 6, points: 25}
+    word_count: {kind: min, target: 600, points: 35}
+  aeo:
+    faq_markup: {kind: bool, points: 30}
+    structured_data: {kind: bool, points: 25}
+    local_business_schema: {kind: bool, points: 20}
+    service_location_text: {kind: bool, points: 25}

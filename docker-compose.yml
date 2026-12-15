@@ -1,0 +1,75 @@
+# docker compose up  -> app (http://localhost:8000), worker, postgres, daily backup.
+# Copy .env.example to .env first and set real secrets for anything but local use.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-leadbeast}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-leadbeast}
+      POSTGRES_DB: ${POSTGRES_DB:-leadbeast}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-leadbeast}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    command: ["app"]
+    env_file: .env
+    environment:
+      LB_DATABASE_URL: postgresql://leadbeast_app:${LB_APP_DB_PASSWORD:-leadbeast_app}@postgres:5432/${POSTGRES_DB:-leadbeast}
+      LB_MIGRATION_DATABASE_URL: postgresql://${POSTGRES_USER:-leadbeast}:${POSTGRES_PASSWORD:-leadbeast}@postgres:5432/${POSTGRES_DB:-leadbeast}
+      LB_INLINE_JOBS: "false"
+    ports:
+      - "8000:8000"
+    volumes:
+      - appvar:/app/var
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  worker:
+    build: .
+    command: ["worker"]
+    env_file: .env
+    environment:
+      LB_DATABASE_URL: postgresql://leadbeast_app:${LB_APP_DB_PASSWORD:-leadbeast_app}@postgres:5432/${POSTGRES_DB:-leadbeast}
+      LB_INLINE_JOBS: "false"
+    volumes:
+      - appvar:/app/var
+    depends_on:
+      app:
+        condition: service_started
+
+  backup:
+    image: postgres:16
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:-leadbeast}
+    volumes:
+      - ./backups:/backups
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        while true; do
+          f=/backups/leadbeast-$$(date +%Y%m%d-%H%M).dump
+          pg_dump -h postgres -U ${POSTGRES_USER:-leadbeast} -Fc ${POSTGRES_DB:-leadbeast} > "$$f" && echo "backup $$f"
+          find /backups -name 'leadbeast-*.dump' -mtime +14 -delete
+          sleep 86400
+        done
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  appvar:

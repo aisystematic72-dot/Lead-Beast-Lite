@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block content %}
+<h1>Overview</h1>
+<p class="sub">A quick picture of everything.</p>
+{% if not o.history %}
+<div class="card">{% if user.role == "owner" %}{{ m.empty("No campaigns yet.", "/campaign?new=1", "Create campaign") }}{% else %}{{ m.empty("No campaigns yet. The owner creates the first one.") }}{% endif %}</div>
+{% else %}
+<div class="stats">
+  <div class="stat"><b>{{ o.sourced }}</b><span>Businesses sourced</span></div>
+  <div class="stat"><b>{{ o.top }}</b><span>Top candidates</span></div>
+  <div class="stat"><b>{{ o.needs_data }}</b><span>Need more data</span></div>
+  <div class="stat"><b>{{ o.calls }}</b><span>Calls logged</span></div>
+  <div class="stat"><b>{{ o.handoffs }}</b><span>Approved hand-offs ({{ o.waiting }} waiting)</span></div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <h2>Most common gap</h2>
+    {% set mx = (o.gaps|map(attribute="count")|max) or 1 %}
+    {% for g in o.gaps %}
+    <div class="hbar"><span>{{ g.label }}</span><span class="bar"><i style="width: {{ (100 * g.count / mx)|round|int }}%; background: var(--red)"></i></span><b>{{ g.count }}</b></div>
+    {% endfor %}
+    <p class="small muted">This shows which service is easiest to sell right now.</p>
+  </div>
+  <div class="card">
+    <h2>Priority mix</h2>
+    {% set px = (o.priority_mix|map(attribute="count")|max) or 1 %}
+    {% for p in o.priority_mix %}
+    <div class="hbar"><span>{{ p.label }}</span><span class="bar"><i style="width: {{ (100 * p.count / px)|round|int }}%"></i></span><b>{{ p.count }}</b></div>
+    {% endfor %}
+  </div>
+</div>
+<div class="card scroll">
+  <h2>Campaign history</h2>
+  <table>
+    <thead><tr><th>Campaign</th><th>Run date</th><th>Industry</th><th>Found</th><th>Top</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for h in o.history %}
+      <tr><td>{{ h.campaign.name }}</td><td>{{ h.run.created_at.strftime("%d %b %Y %H:%M") if h.run else "Not run yet" }}</td>
+      <td>{{ h.campaign.industry }}</td><td>{{ h.found }}</td><td>{{ h.top }}</td>
+      <td>{% if h.run %}<span class="tag {{ 'approved' if h.run.status == 'done' else 'pending' if h.run.status in ('queued','running') else 'top' }}">{{ {"done": "Done", "running": "Running", "queued": "Waiting", "failed": "Failed"}[h.run.status] }}</span>{% else %}-{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="card">
+  <h2>Recent activity</h2>
+  {% if o.activity %}
+  <ul>{% for a in o.activity %}<li>{{ activity_text(a) }} <span class="small muted">· {{ a.actor }} · {{ a.at.strftime("%d %b %H:%M") }}</span></li>{% endfor %}</ul>
+  {% else %}<p class="muted">Nothing yet.</p>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

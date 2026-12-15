@@ -1,0 +1,27 @@
+{% set LETTERS = {"website": "W", "seo": "S", "gmb": "G", "content": "C", "aeo": "A"} %}
+{% set NAMES = {"website": "Website", "seo": "SEO", "gmb": "GMB", "content": "Content", "aeo": "AEO"} %}
+{% set COLOUR_WORD = {"green": "healthy", "amber": "weak", "red": "poor", "unknown": "unknown"} %}
+{% set PRIO = {"top": "Top candidate", "good": "Good", "low": "Low", "needs_data": "Needs data", "excluded": "Closed - excluded"} %}
+
+{% macro light(key, info) -%}
+{%- set c = (info or {}).get("colour", "unknown") -%}
+<span class="light {{ c }}" title="{{ NAMES[key] }}: {{ COLOUR_WORD[c] }}" role="img" aria-label="{{ NAMES[key] }}: {{ COLOUR_WORD[c] }}">{{ LETTERS[key] }}</span>
+{%- endmacro %}
+
+{% macro lights(ls) -%}
+<span class="lights">{% for k in ["website", "seo", "gmb", "content", "aeo"] %}{{ light(k, (ls or {}).get(k)) }}{% endfor %}</span>
+{%- endmacro %}
+
+{% macro prio(p) -%}<span class="tag {{ p }}">{{ PRIO.get(p, p) }}</span>{%- endmacro %}
+
+{% macro gapbar(gap) -%}
+{%- if gap is not none -%}
+<span class="gap" title="Opportunity gap {{ gap }} of 100"><span class="bar"><i style="width: {{ gap }}%"></i></span><b>{{ gap }}</b></span>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro empty(text, action_href=None, action_label=None) -%}
+<div class="state"><p>{{ text }}</p>{% if action_href %}<a class="btn primary" href="{{ action_href }}">{{ action_label }}</a>{% endif %}</div>
+{%- endmacro %}
+
+{% macro loading() -%}<div class="loading htmx-indicator" role="status">Loading…</div>{%- endmacro %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block content %}
+<h1>Do not contact</h1>
+<p class="sub">Checked before any draft or call is listed. Entries are never removed from here by the tool.</p>
+{% if message %}<div class="notice ok" role="status">{{ message }}</div>{% endif %}
+{% if error %}<div class="notice err" role="alert">{{ error }}</div>{% endif %}
+<div class="card">
+  <h2>Add an entry</h2>
+  <form method="post" action="/dnc" class="row">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label for="kind" class="small" style="margin:0">Match by</label>
+    <select id="kind" name="kind" style="width:auto"><option value="phone">Phone</option><option value="email">Email</option><option value="domain">Domain</option></select>
+    <input name="value" type="text" required aria-label="Phone, email or domain" placeholder="(214) 555-0100" style="max-width:220px">
+    <input name="reason" type="text" required aria-label="Reason" placeholder="Reason" style="max-width:260px">
+    <button class="primary" type="submit">Add to list</button>
+  </form>
+</div>
+<div class="card scroll">
+  {% if not entries %}{{ m.empty("The list is empty.") }}{% else %}
+  <table>
+    <thead><tr><th>Business and city</th><th>Matched on</th><th>Reason</th><th>Date</th><th>Added by</th></tr></thead>
+    <tbody>
+    {% for e, b, who in entries %}
+    <tr><td>{% if b %}<b>{{ b.name }}</b><div class="small muted">{{ b.city }}</div>{% else %}<span class="muted">No business matched yet</span>{% endif %}</td>
+      <td class="small">{{ [e.phone, e.email, e.domain]|select|join(" · ") or "business" }}</td>
+      <td>{{ e.reason }}</td><td>{{ e.added_at.strftime("%d %b %Y") }}</td><td>{{ who }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

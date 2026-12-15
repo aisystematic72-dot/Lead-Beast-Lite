@@ -1,0 +1,8 @@
+# Suggested words pack. PUBLISHED - never edit. A change makes a new version file.
+id: dialer
+version: 1.0.0
+prompt_version: dialer-v1
+max_length: 600
+placeholder: "[your name]"
+banned_phrases: [guarantee, guaranteed, promise, "#1", "number one", "first page", "page one", "top of google", "rank first"]
+service_names: {website: website, seo: SEO, gmb: Google Business Profile, content: content, aeo: AI-search readiness}

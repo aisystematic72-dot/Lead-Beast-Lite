@@ -1,0 +1,46 @@
+{% import "macros.html" as m %}
+{% if message %}<div class="notice ok" role="status">{{ message }}</div>{% endif %}
+{% if error %}<div class="notice err" role="alert">{{ error }}</div>{% endif %}
+<div class="row"><h2 style="margin:0">{{ b.name }}</h2>{% if snap %}{{ m.prio(snap.priority) }}{% endif %}{% if blocked %}<span class="tag dnc">Do not contact</span>{% endif %}</div>
+<div style="margin:8px 0">{{ m.lights(snap.lights if snap else {}) }}</div>
+<dl class="kv">
+  <dt>Contact</dt><dd>{% if contact and contact.name %}{{ contact.name }}{% if contact.role %} · {{ contact.role }}{% endif %}{% else %}none found{% endif %}</dd>
+  <dt>Phone</dt><dd>{% if phone %}<a href="tel:{{ tel }}">{{ phone }}</a>{% else %}none found{% endif %}</dd>
+  <dt>Email</dt><dd>{{ contact.email if contact and contact.email else "none found" }}</dd>
+  <dt>Website</dt><dd>{% if b.website %}<a href="{{ b.website }}" target="_blank" rel="noopener noreferrer">{{ b.website }}</a>{% else %}none found{% endif %}</dd>
+  {% if last %}<dt>Last outcome</dt><dd>{{ OUTCOMES[last.outcome] }} · {{ last.at.strftime("%d %b %H:%M") }}</dd>{% endif %}
+</dl>
+
+<h3 style="margin-top:14px">What to say</h3>
+<div class="row" style="margin-bottom:6px">
+  <button type="button" class="switch" role="switch" aria-checked="{{ 'true' if use_ai else 'false' }}" aria-label="AI wording"
+    hx-get="/dialer/{{ b.id }}?campaign_id={{ campaign_id }}{% if not use_ai %}&ai=true{% endif %}" hx-target="#dialer-card"></button>
+  <span class="small">AI wording</span>
+</div>
+<div class="say" id="say-{{ b.id }}">{{ w.shown }}</div>
+<div class="row" style="margin-top:6px">
+  <button type="button" data-copy="say-{{ b.id }}">Copy</button>
+  {% if use_ai %}<span class="small {{ 'muted' if w.checker == 'passed' else 'warn' }}">{% if w.checker == "passed" %}Checker: passed{% else %}Checker: {{ w.checker }}. Standard wording shown instead.{% endif %}</span>{% endif %}
+</div>
+
+<h3 style="margin-top:14px">Email version</h3>
+<div class="say small"><b>Subject:</b> {{ w.standard.subject }}
+
+{{ w.standard.body }}</div>
+
+<div class="row" style="margin-top:14px">
+  {% if phone and not blocked %}<a class="btn primary" href="tel:{{ tel }}">Call</a>{% else %}<button type="button" disabled>No phone</button>{% endif %}
+  <form hx-post="/dialer/{{ b.id }}/draft" hx-target="#dialer-card">
+    <input type="hidden" name="campaign_id" value="{{ campaign_id }}">
+    <button type="submit" {% if blocked or has_draft or not (contact and contact.email) %}disabled{% endif %}>Send email for approval</button>
+  </form>
+  {% if has_draft %}<span class="small muted">A draft already exists.</span>{% elif not (contact and contact.email) %}<span class="small muted">No email found.</span>{% endif %}
+</div>
+
+<h3 style="margin-top:14px">Log the outcome</h3>
+<form hx-post="/dialer/{{ b.id }}/outcome" hx-target="#dialer-card" class="chips" aria-label="Log the outcome">
+  <input type="hidden" name="campaign_id" value="{{ campaign_id }}">
+  {% for key, label in OUTCOMES.items() %}
+  <button class="chip" type="submit" name="outcome" value="{{ key }}" {% if blocked %}disabled{% endif %}>{{ label }}</button>
+  {% endfor %}
+</form>

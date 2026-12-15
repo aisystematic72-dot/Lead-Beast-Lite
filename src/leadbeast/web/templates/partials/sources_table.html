@@ -1,0 +1,52 @@
+{% if message %}<div class="notice ok" role="status">{{ message }}</div>{% endif %}
+{% if error %}<div class="notice err" role="alert">{{ error }}</div>{% endif %}
+{% set LAYER = {"unpaid": "Unpaid", "paid": "Paid", "blocked": "Blocked"} %}
+{% set METHOD = {"direct": "Direct data", "crawl": "Crawling", "scrape": "Scraping", "hand": "By hand", "ai_bot": "AI bot"} %}
+<table>
+  <thead><tr><th>Source</th><th>Layer 1</th><th>Layer 2 method</th><th>Relevance</th><th>Last run</th><th>Add / On</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td><b>{{ r.src.name }}</b><div class="small muted">{{ r.src.note }}</div>{% if r.last_error and r.last_count == 0 %}<div class="warn">{{ r.last_error }}</div>{% endif %}</td>
+    <td><span class="tag {{ 'ok' if r.src.layer == 'unpaid' else 'pending' if r.src.layer == 'paid' else 'top' }}">{{ LAYER[r.src.layer] }}</span></td>
+    <td>{{ METHOD[r.src.method] }}</td>
+    <td>{{ r.relevance }}</td>
+    <td>{{ r.last_count if r.last_count is not none else "-" }}</td>
+    <td>
+      <div class="row">
+      {% if r.src.layer == "paid" %}
+        <form hx-post="/sources/{{ r.src.id }}" hx-target="#sources-table">
+          <input type="hidden" name="industry" value="{{ industry }}">
+          <input type="hidden" name="action" value="{{ 'remove' if r.setting.added else 'add' }}">
+          <button type="submit">{{ "Remove" if r.setting.added else "Add" }}</button>
+        </form>
+      {% endif %}
+      {% set dlg = "confirm-" ~ r.src.id %}
+      {% if r.src.layer == "paid" and r.can_switch and not r.setting.enabled %}
+        <button type="button" class="switch" role="switch" aria-checked="false" aria-label="{{ r.src.name }} is Off. Switch on" data-open-dialog="{{ dlg }}"></button>
+        <dialog id="{{ dlg }}" aria-labelledby="{{ dlg }}-t">
+          <h2 id="{{ dlg }}-t">Switch on {{ r.src.name }}?</h2>
+          <p>This source costs about ${{ "%.3f"|format(r.src.cost_per_request) }} per request. A run of 50 businesses makes about 3 to 50 requests. You will approve the cost again before each run.</p>
+          <form hx-post="/sources/{{ r.src.id }}" hx-target="#sources-table" class="row">
+            <input type="hidden" name="industry" value="{{ industry }}"><input type="hidden" name="action" value="on">
+            <button class="primary" type="submit">Confirm</button>
+            <button type="button" data-close-dialog>Cancel</button>
+          </form>
+        </dialog>
+      {% else %}
+        <form hx-post="/sources/{{ r.src.id }}" hx-target="#sources-table">
+          <input type="hidden" name="industry" value="{{ industry }}">
+          <input type="hidden" name="action" value="{{ 'off' if r.setting.enabled else 'on' }}">
+          <button type="submit" class="switch" role="switch" aria-checked="{{ 'true' if r.setting.enabled else 'false' }}"
+            aria-label="{{ r.src.name }} is {{ 'On' if r.setting.enabled else 'Off' }}. {{ 'Switch off' if r.setting.enabled else 'Switch on' }}"
+            {% if not r.can_switch and not r.setting.enabled %}disabled aria-describedby="note-{{ r.src.id }}"{% endif %}></button>
+        </form>
+      {% endif %}
+      <span class="small">{{ "On" if r.setting.enabled else "Off" }}</span>
+      </div>
+      {% if r.switch_note and not r.setting.enabled %}<div class="small muted" id="note-{{ r.src.id }}">{{ r.switch_note }}</div>{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>

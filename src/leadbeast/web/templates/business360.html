@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block content %}
+<div class="row"><h1>Business 360</h1><span class="spacer"></span>{% include "partials/campaign_pick.html" %}</div>
+<p class="sub">Five lights per business, weakest first.</p>
+{% if not campaign %}
+<div class="card">{% if user.role == "owner" %}{{ m.empty("No campaigns yet.", "/campaign?new=1", "Create campaign") }}{% else %}{{ m.empty("No campaigns yet.") }}{% endif %}</div>
+{% else %}
+<form class="row card" id="filters" hx-get="/business360/list" hx-target="#b360-list" hx-trigger="input changed delay:300ms from:#q, change" role="search">
+  <input type="hidden" name="campaign_id" value="{{ campaign.id }}">
+  <input id="q" name="q" type="search" placeholder="Search by name" aria-label="Search by name" style="max-width:260px">
+  <div class="chips" role="radiogroup" aria-label="Priority">
+    {% for key, label in [("all", "All"), ("top", "Top"), ("good", "Good"), ("low", "Low"), ("needs_data", "Needs data"), ("excluded", "Excluded")] %}
+    <label class="chip"><input type="radio" name="priority" value="{{ key }}" {% if key == "all" %}checked{% endif %}>{{ label }}</label>
+    {% endfor %}
+  </div>
+  <span class="chip on" title="This campaign's Industry">{{ campaign.industry }}</span>
+</form>
+<div class="grid2">
+  <div class="card scroll" id="b360-list" hx-get="/business360/list?campaign_id={{ campaign.id }}" hx-trigger="load">
+    <div class="loading" role="status">Loading…</div>
+  </div>
+  <div class="card" id="b360-detail" aria-live="polite">
+    <p class="muted">Choose a business to see its five lights and the facts behind them.</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,94 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "leadbeast"
+version = "1.0.0"
+description = "LeadBeast Lite: find local businesses with a weak online presence and rank the weakest first"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "sqlalchemy[asyncio]>=2",
+    "psycopg[binary]>=3.2",
+    "alembic",
+    "procrastinate>=3",
+    "jinja2",
+    "python-multipart",
+    "typer",
+    "httpx",
+    "pydantic-settings",
+    "argon2-cffi",
+    "itsdangerous",
+    "pyyaml",
+    "duckdb",
+]
+
+[project.optional-dependencies]
+dev = ["ruff", "mypy", "pytest", "pytest-asyncio", "import-linter", "types-PyYAML"]
+
+[project.scripts]
+leadbeast = "leadbeast.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+leadbeast = ["web/templates/*.html", "web/templates/**/*.html", "web/static/*", "sourcing/registry.yaml"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC"]
+ignore = ["S101", "S311", "B008", "UP040", "ASYNC240"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["E501", "S105", "S106", "S108"]
+"alembic/**" = ["S608"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+warn_unused_ignores = false
+check_untyped_defs = true
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+markers = ["db: needs PostgreSQL"]
+
+[tool.importlinter]
+root_package = "leadbeast"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Business 360 does not depend on outreach or calls"
+type = "forbidden"
+source_modules = ["leadbeast.business360"]
+forbidden_modules = ["leadbeast.outreach", "leadbeast.calls"]
+
+[[tool.importlinter.contracts]]
+name = "Dialer does not depend on outreach"
+type = "forbidden"
+source_modules = ["leadbeast.dialer"]
+forbidden_modules = ["leadbeast.outreach"]
+
+[[tool.importlinter.contracts]]
+name = "LeadBeast never sends email, SMS or calls (no sending libraries anywhere)"
+type = "forbidden"
+source_modules = ["leadbeast"]
+forbidden_modules = ["smtplib", "twilio", "sendgrid", "aiosmtplib", "telnyx", "vonage", "plivo"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Scoring and evidence never import an AI writer"
+type = "forbidden"
+source_modules = ["leadbeast.business360", "leadbeast.evidence", "leadbeast.sourcing", "leadbeast.detectors"]
+forbidden_modules = ["leadbeast.dialer.ai"]

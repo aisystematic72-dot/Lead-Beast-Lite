@@ -1,0 +1,22 @@
+{% import "macros.html" as m %}
+{% if total == 0 %}
+  {{ m.empty("No businesses yet. Run sourcing on the Campaign screen.") }}
+{% elif not rows %}
+  {{ m.empty("No businesses match this filter.") }}
+{% else %}
+<p class="small muted">{{ rows|length }} of {{ total }} businesses</p>
+<table>
+  <thead><tr><th>Business</th><th>Lights</th><th>Gap</th><th>Priority</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr class="click" tabindex="0" aria-selected="false" hx-get="/business360/{{ r.business_id }}?campaign_id={{ campaign_id }}" hx-target="#b360-detail">
+    <td><b>{{ r.name }}</b><div class="small muted">{{ r.city or "City unknown" }}</div>
+      {% if r.do_not_contact %}<span class="tag dnc">Do not contact</span>{% endif %}</td>
+    <td>{{ m.lights(r.lights) }}</td>
+    <td>{{ m.gapbar(r.opportunity) }}</td>
+    <td>{{ m.prio(r.priority) }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}

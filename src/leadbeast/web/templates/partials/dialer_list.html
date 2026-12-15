@@ -1,0 +1,18 @@
+{% import "macros.html" as m %}
+{% if not rows %}
+  {{ m.empty("Nothing to call yet. Run sourcing, or check Business 360 for low-priority businesses.") }}
+{% else %}
+<table>
+  <thead><tr><th>Business and contact</th><th>Lights</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr class="click{% if selected == r.business_id %} selected{% endif %}" tabindex="0" aria-selected="{{ 'true' if selected == r.business_id else 'false' }}"
+      hx-get="/dialer/{{ r.business_id }}?campaign_id={{ campaign_id }}" hx-target="#dialer-card">
+    <td><b>{{ r.name }}</b><div class="small muted">{{ r.contact_name or "No named contact" }}{% if r.contact_role %} · {{ r.contact_role }}{% endif %}</div></td>
+    <td>{{ m.lights(r.lights) }}</td>
+    <td>{% if r.last_outcome_label %}<span class="tag pending">{{ r.last_outcome_label }}</span>{% else %}{{ m.prio(r.priority) }}{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}

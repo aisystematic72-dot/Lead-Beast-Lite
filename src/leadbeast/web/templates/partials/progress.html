@@ -1,0 +1,32 @@
+{% set busy = run and run.status in ("queued", "running") %}
+<div id="progress" {% if busy %}hx-get="/campaign/{{ c.id }}/progress" hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}>
+  <h2>Run sourcing</h2>
+  {% if paid is defined and paid and not busy %}
+  <div class="notice info small">Paid sources are On: {% for p in paid %}{{ p.name }} (about ${{ "%.2f"|format(p.cost) }}){% if not loop.last %}, {% endif %}{% endfor %}.</div>
+  {% endif %}
+  <form hx-post="/campaign/{{ c.id }}/run" hx-target="#progress" hx-swap="outerHTML">
+    {% if paid is defined and paid and not busy %}
+    <label class="small" style="font-weight:400"><input type="checkbox" name="approve_paid" value="1"> I approve this cost for this run</label>
+    {% endif %}
+    <button class="primary" type="submit" {% if busy %}disabled{% endif %}>{{ "Running…" if busy else ("Run again" if run else "Run sourcing") }}</button>
+  </form>
+  <ol class="steps" aria-live="polite" style="margin-top:12px">
+    {% for s in steps %}
+    <li class="{{ s.state }}"><span class="dot" aria-hidden="true">{% if s.state == "done" %}✓{% elif s.state == "failed" %}!{% endif %}</span>
+      <div><div>{{ s.label }} <span class="small muted">· {{ {"waiting": "waiting", "running": "running", "done": "done", "failed": "failed"}[s.state] }}</span></div>
+      {% for w in s.warnings %}<div class="warn">⚠ {{ w }}</div>{% endfor %}</div></li>
+    {% endfor %}
+  </ol>
+  {% if run and run.status == "done" %}
+  <div class="notice ok" style="margin-top:12px">Done. {{ run.ranked_count }} businesses ranked. <a href="/business360?campaign_id={{ c.id }}">Open Business 360</a></div>
+  {% elif run and run.status == "failed" %}
+  <div class="notice err" style="margin-top:12px" role="alert">The run stopped: {{ run.error }}</div>
+  {% endif %}
+  {% if stats %}
+  <details style="margin-top:10px"><summary class="small">Per-source counts</summary>
+    <div class="scroll"><table class="small"><thead><tr><th>Source</th><th>Found</th><th>New</th><th>Duplicates</th><th>With email</th><th>Note</th></tr></thead><tbody>
+    {% for s in stats %}<tr><td>{{ source_name(s.source_id) }}</td><td>{{ s.returned if not s.skipped_reason else "-" }}</td><td>{{ s.new_records }}</td><td>{{ s.duplicates }}</td><td>{{ s.with_email }}</td>
+      <td>{{ s.skipped_reason or s.error_message or "" }}</td></tr>{% endfor %}
+    </tbody></table></div></details>
+  {% endif %}
+</div>

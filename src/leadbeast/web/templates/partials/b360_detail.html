@@ -1,0 +1,31 @@
+{% import "macros.html" as m %}
+{% set b = d.business %}{% set s = d.snapshot %}
+<div class="row"><h2 style="margin:0">{{ b.name }}</h2>{% if s %}{{ m.prio(s.priority) }}{% endif %}{% if d.blocked %}<span class="tag dnc">Do not contact</span>{% endif %}</div>
+<p class="small muted">{{ b.city or "City unknown" }}{% if b.address %} · {{ b.address }}{% endif %}</p>
+{% if s %}
+<dl class="kv">
+  <dt>Opportunity gap</dt><dd>{% if s.opportunity is not none %}{{ m.gapbar(s.opportunity) }}{% else %}Not enough data{% endif %}</dd>
+  <dt>Confidence</dt><dd>{{ (s.confidence or "none")|capitalize }} · {{ s.known_count }} of 5 lights known</dd>
+  <dt>Website</dt><dd>{% if b.website %}<a href="{{ b.website }}" target="_blank" rel="noopener noreferrer">{{ b.website }}</a>{% else %}none found{% endif %}</dd>
+  {% if b.closed_reason %}<dt>Closed</dt><dd>{{ b.closed_reason }}</dd>{% endif %}
+</dl>
+<div style="margin-top:12px">
+{% for l in d.lights %}
+  <div class="lightrow">{{ m.light(l.key, {"colour": l.colour}) }}
+    <div><b>{{ l.label }}</b>
+      {% if l.colour == "unknown" %}<div class="muted">{{ l.reason or "No evidence yet (Unknown)" }}</div>
+      {% else %}{% if l.reason %}<div>{{ l.reason }}</div>{% endif %}
+        {% for line in l.lines[:4] %}<div class="small">{{ line }}</div>{% endfor %}{% endif %}
+    </div>
+  </div>
+{% endfor %}
+</div>
+<p class="small muted">Every line comes from a saved fact with its source and date. A missing fact is never treated as a failure.</p>
+<div class="row">
+  {% if s.priority != "excluded" and not d.blocked and campaign_id %}<a class="btn primary" href="/dialer?campaign_id={{ campaign_id }}&business_id={{ b.id }}">Open on Dialer board</a>{% endif %}
+  <button type="button" hx-get="/business360/{{ b.id }}/evidence" hx-target="#evidence-{{ b.id }}">Show evidence</button>
+</div>
+<div id="evidence-{{ b.id }}"></div>
+{% else %}
+<p class="muted">This business has no Business 360 result in this campaign yet.</p>
+{% endif %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block content %}
+{% set f = form if form is defined else {} %}
+{% set cur_ind = c.industry if c else f.get("industry", "Roofing") %}
+{% set cur_services = c.services if c else f.get("services", lights) %}
+<div class="row"><h1>Campaign</h1><span class="spacer"></span>
+  {% if campaigns %}
+  <form method="get" action="/campaign" class="row">
+    <label for="pick" class="small muted" style="margin:0">Open</label>
+    <select id="pick" name="id" onchange="this.form.submit()" style="width:auto">
+      {% for x in campaigns %}<option value="{{ x.id }}" {% if c and x.id == c.id %}selected{% endif %}>{{ x.name }}</option>{% endfor %}
+    </select>
+    <noscript><button type="submit">Open</button></noscript>
+  </form>
+  <a class="btn" href="/campaign?new=1">New campaign</a>
+  {% endif %}
+</div>
+<p class="sub">Choose an Industry and area, then run sourcing.</p>
+{% if error %}<div class="notice err" role="alert">{{ error }}</div>{% endif %}
+<div class="grid2">
+<div class="card">
+  <form method="post" action="/campaign">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    {% if c %}<input type="hidden" name="id" value="{{ c.id }}">{% endif %}
+    <div class="field"><label for="name">Name</label><input id="name" name="name" type="text" value="{{ c.name if c else f.get('name', '') }}" placeholder="For example: Roofing in Dallas"></div>
+    <div class="fields">
+      <div class="field"><label for="industry">Industry</label>
+        <select id="industry" name="industry" hx-get="/campaign/sources-used" hx-trigger="change" hx-target="#used" hx-include="this">
+          {% for i in industries %}<option {% if i == cur_ind %}selected{% endif %}>{{ i }}</option>{% endfor %}
+        </select></div>
+      <div class="field"><label for="area">Area</label><input id="area" name="area" type="text" list="areas" required value="{{ c.area if c else f.get('area', 'Dallas, TX') }}">
+        <datalist id="areas">{% for a in areas %}<option value="{{ a }}">{% endfor %}</datalist></div>
+      <div class="field"><label for="cap">Business cap</label><input id="cap" name="cap" type="number" min="5" max="500" required value="{{ c.cap if c else f.get('cap', 50) }}"></div>
+    </div>
+    <fieldset class="field" style="border:0;padding:0;margin:0 0 12px"><legend style="font-weight:600;margin-bottom:6px">Services we are selling</legend>
+      <div class="chips">{% for k in lights %}<label class="chip"><input type="checkbox" name="services" value="{{ k }}" {% if k in cur_services %}checked{% endif %}>{{ labels[k] }}</label>{% endfor %}</div>
+    </fieldset>
+    <p class="small muted" id="used">Sources used for {{ cur_ind }}: {{ plan_sources|join(", ") or "none switched on" }}</p>
+    <button type="submit">{{ "Save changes" if c else "Create campaign" }}</button>
+  </form>
+</div>
+<div>
+  {% if c %}
+  <div class="card" id="runbox">
+    {% include "partials/progress.html" %}
+  </div>
+  {% else %}
+  <div class="card">{{ m.empty("Create the campaign first. Then you can run sourcing.") }}</div>
+  {% endif %}
+</div>
+</div>
+{% endblock %}

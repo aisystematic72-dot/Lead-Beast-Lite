@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block content %}
+<div class="row"><h1>Sources</h1><span class="spacer"></span>
+  <form method="get" action="/sources" class="row"><label for="ind" class="small muted" style="margin:0">Industry</label>
+    <select id="ind" name="industry" onchange="this.form.submit()" style="width:auto">{% for i in industries %}<option {% if i == industry %}selected{% endif %}>{{ i }}</option>{% endfor %}</select>
+    <noscript><button type="submit">Show</button></noscript></form>
+</div>
+<p class="sub">Free sources are used by default. Paid sources start Off and must be added first. Blocked sources can never be switched on.</p>
+<div class="card scroll" id="sources-table" hx-get="/sources/table?industry={{ industry|urlencode }}" hx-trigger="load" hx-swap="innerHTML">
+  <div class="loading" role="status">Loading…</div><noscript>This page needs JavaScript.</noscript>
+</div>
+<div class="grid2">
+  <div class="card">
+    <h2>Import GMB listing data</h2>
+    <p class="small muted">CSV columns: name, city, phone, website, listing_exists, claimed, hours, photos, reviews, recent_posts. Rows are matched to businesses by phone, website, or name and city.</p>
+    <form hx-post="/imports/gmb" hx-encoding="multipart/form-data" hx-target="#gmb-result">
+      <input type="file" name="file" accept=".csv,text/csv" required aria-label="GMB CSV file">
+      <button type="submit">Import GMB data</button>
+    </form>
+    <div id="gmb-result" aria-live="polite"></div>
+  </div>
+  <div class="card">
+    <h2>Add businesses by hand</h2>
+    <p class="small muted">CSV columns: industry, city, name, phone, website, email, contact_name, contact_role. They are collected by the "Hand entry / CSV import" source on the next run.</p>
+    <form hx-post="/imports/businesses" hx-encoding="multipart/form-data" hx-target="#hand-result">
+      <input type="file" name="file" accept=".csv,text/csv" required aria-label="Businesses CSV file">
+      <button type="submit">Import businesses</button>
+    </form>
+    <div id="hand-result" aria-live="polite"></div>
+  </div>
+</div>
+{% endblock %}
